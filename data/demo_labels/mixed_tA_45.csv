@@ -1,0 +1,8 @@
+start_s,end_s,label
+0.00,1.00,none
+1.00,15.50,squat
+15.50,19.30,none
+19.30,36.70,lunge
+36.70,40.40,none
+40.40,54.90,jumping_jack
+54.90,56.60,none

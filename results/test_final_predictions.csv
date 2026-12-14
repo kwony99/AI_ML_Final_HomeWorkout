@@ -1,0 +1,13 @@
+﻿file,session,angle,true,pred,windows,window_acc
+jumping_jack_tA_00.npz,tA,0,jumping_jack,jumping_jack,50,1.000
+jumping_jack_tA_45.npz,tA,45,jumping_jack,jumping_jack,50,1.000
+jumping_jack_tA_90.npz,tA,90,jumping_jack,jumping_jack,50,0.840
+jumping_jack_tB_45.npz,tB,45,jumping_jack,jumping_jack,50,1.000
+lunge_tA_00.npz,tA,0,lunge,lunge,58,1.000
+lunge_tA_45.npz,tA,45,lunge,lunge,62,1.000
+lunge_tA_90.npz,tA,90,lunge,lunge,65,1.000
+lunge_tB_45.npz,tB,45,lunge,lunge,49,1.000
+squat_tA_00.npz,tA,0,squat,squat,61,1.000
+squat_tA_45.npz,tA,45,squat,squat,63,1.000
+squat_tA_90.npz,tA,90,squat,squat,69,1.000
+squat_tB_45.npz,tB,45,squat,squat,62,1.000

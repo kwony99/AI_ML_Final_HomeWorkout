@@ -1,0 +1,171 @@
+{
+  "labels": {
+    "jumping_jack": 0,
+    "lunge": 1,
+    "squat": 2
+  },
+  "accuracy": {
+    "train": 1.0,
+    "val": 0.9322916666666666,
+    "test_window": 0.8212824010914052,
+    "test_video": 0.8333333333333334
+  },
+  "confusion_matrix_windows": [
+    [
+      159,
+      1,
+      52
+    ],
+    [
+      24,
+      174,
+      52
+    ],
+    [
+      1,
+      1,
+      269
+    ]
+  ],
+  "confusion_matrix_val_windows": [
+    [
+      51,
+      2,
+      0
+    ],
+    [
+      1,
+      65,
+      8
+    ],
+    [
+      0,
+      2,
+      63
+    ]
+  ],
+  "test_videos": [
+    {
+      "file": "jumping_jack/jumping_jack_tA_00.npz",
+      "true_id": 0,
+      "pred_id": 0,
+      "windows": 54,
+      "window_acc": 0.9814814814814815,
+      "true": "jumping_jack",
+      "pred": "jumping_jack"
+    },
+    {
+      "file": "jumping_jack/jumping_jack_tA_45.npz",
+      "true_id": 0,
+      "pred_id": 0,
+      "windows": 54,
+      "window_acc": 1.0,
+      "true": "jumping_jack",
+      "pred": "jumping_jack"
+    },
+    {
+      "file": "jumping_jack/jumping_jack_tA_90.npz",
+      "true_id": 0,
+      "pred_id": 2,
+      "windows": 52,
+      "window_acc": 0.0,
+      "true": "jumping_jack",
+      "pred": "squat"
+    },
+    {
+      "file": "jumping_jack/jumping_jack_tB_45.npz",
+      "true_id": 0,
+      "pred_id": 0,
+      "windows": 52,
+      "window_acc": 1.0,
+      "true": "jumping_jack",
+      "pred": "jumping_jack"
+    },
+    {
+      "file": "lunge/lunge_tA_00.npz",
+      "true_id": 1,
+      "pred_id": 1,
+      "windows": 65,
+      "window_acc": 0.7384615384615385,
+      "true": "lunge",
+      "pred": "lunge"
+    },
+    {
+      "file": "lunge/lunge_tA_45.npz",
+      "true_id": 1,
+      "pred_id": 1,
+      "windows": 66,
+      "window_acc": 0.7878787878787878,
+      "true": "lunge",
+      "pred": "lunge"
+    },
+    {
+      "file": "lunge/lunge_tA_90.npz",
+      "true_id": 1,
+      "pred_id": 2,
+      "windows": 68,
+      "window_acc": 0.3382352941176471,
+      "true": "lunge",
+      "pred": "squat"
+    },
+    {
+      "file": "lunge/lunge_tB_45.npz",
+      "true_id": 1,
+      "pred_id": 1,
+      "windows": 51,
+      "window_acc": 1.0,
+      "true": "lunge",
+      "pred": "lunge"
+    },
+    {
+      "file": "squat/squat_tA_00.npz",
+      "true_id": 2,
+      "pred_id": 2,
+      "windows": 64,
+      "window_acc": 0.984375,
+      "true": "squat",
+      "pred": "squat"
+    },
+    {
+      "file": "squat/squat_tA_45.npz",
+      "true_id": 2,
+      "pred_id": 2,
+      "windows": 69,
+      "window_acc": 1.0,
+      "true": "squat",
+      "pred": "squat"
+    },
+    {
+      "file": "squat/squat_tA_90.npz",
+      "true_id": 2,
+      "pred_id": 2,
+      "windows": 73,
+      "window_acc": 1.0,
+      "true": "squat",
+      "pred": "squat"
+    },
+    {
+      "file": "squat/squat_tB_45.npz",
+      "true_id": 2,
+      "pred_id": 2,
+      "windows": 65,
+      "window_acc": 0.9846153846153847,
+      "true": "squat",
+      "pred": "squat"
+    }
+  ],
+  "video_counts": {
+    "jumping_jack": {
+      "train_val": 6,
+      "test": 4
+    },
+    "lunge": {
+      "train_val": 6,
+      "test": 4
+    },
+    "squat": {
+      "train_val": 7,
+      "test": 4
+    }
+  }
+}

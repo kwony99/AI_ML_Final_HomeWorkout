@@ -1,0 +1,226 @@
+{
+  "condition": "clean+yaw+noarm+cnn+cos+w60",
+  "classes": [
+    "jumping_jack",
+    "lunge",
+    "squat"
+  ],
+  "window_acc": 0.988388969521045,
+  "video_acc": 1.0,
+  "by_angle": {
+    "0": {
+      "window_acc": 1.0,
+      "videos_correct": 3,
+      "videos": 3
+    },
+    "45": {
+      "window_acc": 1.0,
+      "videos_correct": 6,
+      "videos": 6
+    },
+    "90": {
+      "window_acc": 0.9565217391304348,
+      "videos_correct": 3,
+      "videos": 3
+    }
+  },
+  "by_session": {
+    "tA": {
+      "window_acc": 0.9848484848484849,
+      "videos_correct": 9,
+      "videos": 9
+    },
+    "tB": {
+      "window_acc": 1.0,
+      "videos_correct": 3,
+      "videos": 3
+    }
+  },
+  "confusion_matrix_windows": [
+    [
+      192,
+      0,
+      8
+    ],
+    [
+      0,
+      234,
+      0
+    ],
+    [
+      0,
+      0,
+      255
+    ]
+  ],
+  "videos": [
+    {
+      "file": "jumping_jack_tA_00.npz",
+      "session": "tA",
+      "angle": 0,
+      "true": "jumping_jack",
+      "pred": "jumping_jack",
+      "windows": 50,
+      "window_acc": 1.0,
+      "pred_counts": [
+        50,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "jumping_jack_tA_45.npz",
+      "session": "tA",
+      "angle": 45,
+      "true": "jumping_jack",
+      "pred": "jumping_jack",
+      "windows": 50,
+      "window_acc": 1.0,
+      "pred_counts": [
+        50,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "jumping_jack_tA_90.npz",
+      "session": "tA",
+      "angle": 90,
+      "true": "jumping_jack",
+      "pred": "jumping_jack",
+      "windows": 50,
+      "window_acc": 0.84,
+      "pred_counts": [
+        42,
+        0,
+        8
+      ]
+    },
+    {
+      "file": "jumping_jack_tB_45.npz",
+      "session": "tB",
+      "angle": 45,
+      "true": "jumping_jack",
+      "pred": "jumping_jack",
+      "windows": 50,
+      "window_acc": 1.0,
+      "pred_counts": [
+        50,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "lunge_tA_00.npz",
+      "session": "tA",
+      "angle": 0,
+      "true": "lunge",
+      "pred": "lunge",
+      "windows": 58,
+      "window_acc": 1.0,
+      "pred_counts": [
+        0,
+        58,
+        0
+      ]
+    },
+    {
+      "file": "lunge_tA_45.npz",
+      "session": "tA",
+      "angle": 45,
+      "true": "lunge",
+      "pred": "lunge",
+      "windows": 62,
+      "window_acc": 1.0,
+      "pred_counts": [
+        0,
+        62,
+        0
+      ]
+    },
+    {
+      "file": "lunge_tA_90.npz",
+      "session": "tA",
+      "angle": 90,
+      "true": "lunge",
+      "pred": "lunge",
+      "windows": 65,
+      "window_acc": 1.0,
+      "pred_counts": [
+        0,
+        65,
+        0
+      ]
+    },
+    {
+      "file": "lunge_tB_45.npz",
+      "session": "tB",
+      "angle": 45,
+      "true": "lunge",
+      "pred": "lunge",
+      "windows": 49,
+      "window_acc": 1.0,
+      "pred_counts": [
+        0,
+        49,
+        0
+      ]
+    },
+    {
+      "file": "squat_tA_00.npz",
+      "session": "tA",
+      "angle": 0,
+      "true": "squat",
+      "pred": "squat",
+      "windows": 61,
+      "window_acc": 1.0,
+      "pred_counts": [
+        0,
+        0,
+        61
+      ]
+    },
+    {
+      "file": "squat_tA_45.npz",
+      "session": "tA",
+      "angle": 45,
+      "true": "squat",
+      "pred": "squat",
+      "windows": 63,
+      "window_acc": 1.0,
+      "pred_counts": [
+        0,
+        0,
+        63
+      ]
+    },
+    {
+      "file": "squat_tA_90.npz",
+      "session": "tA",
+      "angle": 90,
+      "true": "squat",
+      "pred": "squat",
+      "windows": 69,
+      "window_acc": 1.0,
+      "pred_counts": [
+        0,
+        0,
+        69
+      ]
+    },
+    {
+      "file": "squat_tB_45.npz",
+      "session": "tB",
+      "angle": 45,
+      "true": "squat",
+      "pred": "squat",
+      "windows": 62,
+      "window_acc": 1.0,
+      "pred_counts": [
+        0,
+        0,
+        62
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+﻿file,true,pred,windows,window_acc
+jumping_jack/jumping_jack_tA_00.npz,jumping_jack,jumping_jack,54,0.981
+jumping_jack/jumping_jack_tA_45.npz,jumping_jack,jumping_jack,54,1.000
+jumping_jack/jumping_jack_tA_90.npz,jumping_jack,squat,52,0.000
+jumping_jack/jumping_jack_tB_45.npz,jumping_jack,jumping_jack,52,1.000
+lunge/lunge_tA_00.npz,lunge,lunge,65,0.738
+lunge/lunge_tA_45.npz,lunge,lunge,66,0.788
+lunge/lunge_tA_90.npz,lunge,squat,68,0.338
+lunge/lunge_tB_45.npz,lunge,lunge,51,1.000
+squat/squat_tA_00.npz,squat,squat,64,0.984
+squat/squat_tA_45.npz,squat,squat,69,1.000
+squat/squat_tA_90.npz,squat,squat,73,1.000
+squat/squat_tB_45.npz,squat,squat,65,0.985
