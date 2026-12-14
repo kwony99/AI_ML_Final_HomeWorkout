@@ -25,6 +25,8 @@
 사용: python scripts/p9_demo.py
   -> results/demo_final.mp4 (E-class 제출용, 레포에는 올리지 않음)
   -> results/demo_final_frames.csv (프레임마다 정답·예측·확률), 클립별 맞힌 비율은 화면에 출력
+원본 영상(data/demo_videos, data/test_videos)은 얼굴이 나와서 레포에 없다. 영상이 없으면 화면(mp4)은 만들지 않고,
+키포인트만으로 같은 프레임별 예측(results/demo_final_frames.csv)을 다시 만든다.
 ffmpeg가 있으면 H.264로, 없으면 OpenCV 기본 코덱(mp4v)으로 저장한다.
 """
 import argparse
@@ -241,8 +243,8 @@ def open_writer(out):
 def render_clip(write, clip, model, cfg, rows):
     video, npz, start, end, answer, caption = clip
     video, npz = ROOT / video, ROOT / npz
-    if not video.exists() or not npz.exists():
-        print(f"  ! 파일이 없어서 건너뜀: {video.name}")
+    if not npz.exists():
+        print(f"  ! 키포인트가 없어서 건너뜀: {npz.name}")
         return None
     classes = cfg["classes"]
     state, smooth, raw = frame_predictions(npz, model, cfg)
@@ -264,6 +266,17 @@ def render_clip(write, clip, model, cfg, rows):
         keys.append(key)
         preds.append(ptext)
         stats.append(judge(gt, state[i], key))
+    n = len(stats)
+    summary = {"clip": caption, "file": video.name, "seconds": n / OUT_FPS,
+               "correct": stats.count("CORRECT") / n, "wrong": stats.count("WRONG") / n,
+               "no_answer": stats.count("NO ANSWER") / n}
+    if not video.exists():
+        # 영상이 없으면 화면은 건너뛰고, 키포인트로 계산한 프레임별 예측만 기록한다
+        print(f"  영상이 없어서 화면은 건너뛰고 프레임별 예측만 기록: {video.name}")
+        for k, i in enumerate(shown):
+            rows.append([caption.split()[0], video.name, f"{t_rel[i]:.3f}", gts[k], state[i], keys[k], stats[k]]
+                        + [f"{p:.3f}" if state[i] == "ok" else "" for p in smooth[i]])
+        return summary
     strips = timeline_strips([COLORS[g] for g in gts], [COLORS[k] for k in keys], [s == "WRONG" for s in stats])
 
     z = np.load(npz)
@@ -292,10 +305,7 @@ def render_clip(write, clip, model, cfg, rows):
                         + [f"{p:.3f}" if state[i] == "ok" else "" for p in smooth[i]])
         i += 1
     cap.release()
-    n = len(stats)
-    return {"clip": caption, "file": video.name, "seconds": n / OUT_FPS,
-            "correct": stats.count("CORRECT") / n, "wrong": stats.count("WRONG") / n,
-            "no_answer": stats.count("NO ANSWER") / n}
+    return summary
 
 
 def main():
@@ -305,9 +315,14 @@ def main():
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     model, cfg = load_final()
-    write, close = open_writer(out)
-    for f in title_frames(cfg["classes"]):
-        write(f)
+    have_video = any((ROOT / c[0]).exists() for c in CLIPS)
+    if have_video:
+        write, close = open_writer(out)
+        for f in title_frames(cfg["classes"]):
+            write(f)
+    else:
+        print("원본 영상이 없어서 데모 영상(mp4)은 만들지 않고, 키포인트로 프레임별 예측만 다시 계산한다.")
+        write, close = (lambda f: None), (lambda: None)
     rows, summary = [], []
     for clip in CLIPS:
         print(f"클립 {clip[5]} ...")
@@ -323,7 +338,10 @@ def main():
                    + [f"p_{c}" for c in cfg["classes"]])
         w.writerows(rows)
     total = TITLE_S + sum(s["seconds"] for s in summary)
-    print(f"\n저장: {out} (약 {total:.0f}초 = {int(total // 60)}분 {int(total % 60)}초), 프레임별 기록: {csv_path}")
+    if have_video:
+        print(f"\n저장: {out} (약 {total:.0f}초 = {int(total // 60)}분 {int(total % 60)}초), 프레임별 기록: {csv_path}")
+    else:
+        print(f"\n프레임별 기록: {csv_path} (영상 없이 키포인트로 계산)")
     print("클립별 (보여 준 프레임 중 CORRECT / WRONG / NO ANSWER 비율)")
     for s in summary:
         print(f"  {s['clip']:60s} {s['seconds']:5.1f}초  {s['correct'] * 100:5.1f}% / {s['wrong'] * 100:5.1f}% / "

@@ -8,7 +8,7 @@
 | 클래스 | 정의 |
 |---|---|
 | `squat` | 제자리에서 두 무릎을 같이 굽혀 앉았다가 일어나기 |
-| `lunge` | 한 발 앞으로 내딛어 앉았다가 돌아오기 (좌우 번갈아) |
+| `lunge` | 한 발 앞으로 내디뎌 앉았다가 돌아오기 (좌우 번갈아) |
 | `jumping_jack` | 뛰면서 팔은 머리 위로, 다리는 옆으로 벌렸다 모으기 |
 
 ## 1. 설치
@@ -43,8 +43,9 @@
 │  ├─ p6_data_summary.py          # 영상별 데이터 확인표 → results/data_summary.csv
 │  ├─ p7_session_cv.py            # 세션 단위 교차 검증 (모든 실험)
 │  ├─ p7b_error_analysis.py       # 틀린 창 분석 (어디서, 어떤 관절 때문에 틀리나)
+│  ├─ p7c_fps_check.py            # 추가 확인: 검증 영상이 24·60fps일 때 30fps 맞추기가 필요한가
 │  ├─ p8_train_final.py           # 최종 모델 학습 (--test는 마지막에 한 번만)
-│  └─ p9_demo.py                  # 데모 영상 만들기 (학습에 안 쓴 영상 6개를 이어 붙임)
+│  └─ p9_demo.py                  # 데모 영상 만들기 (학습에 안 쓴 영상 6개를 이어 붙임, 원본 영상 필요)
 ├─ utils/
 │  ├─ motion_data.py              # 전처리 (빈 곳 채우기, 30fps 맞추기, 정지 구간 자르기, 몸 정면으로 돌리기)
 │  ├─ models.py                   # 1D CNN
@@ -60,7 +61,8 @@
 └─ results/      (그림, 실험 숫자, 데모 프레임별 예측)
 ```
 
-영상은 얼굴이 나오는 개인정보이고, 과제 가이드도 레포에 영상을 올리지 않게 되어 있어서 올리지 않았다 (데모 영상은 E-class에만 제출). 키포인트가 있어서 **p2부터 바로 다시 돌릴 수 있다.**
+영상은 얼굴이 나오는 개인정보이고, 과제 가이드도 레포에 영상을 올리지 않게 되어 있어서 올리지 않았다 (데모 영상은 E-class에만 제출). 키포인트가 있어서 학습·실험·테스트는 **p2부터 바로 다시 돌릴 수 있다.**
+데모 화면(p9)만은 원본 영상이 있어야 만들 수 있다. 영상이 없으면 p9는 mp4를 만들지 않고, 키포인트로 같은 프레임별 예측(`results/demo_final_frames.csv`)을 다시 만든다.
 
 ## 4. 실행 순서
 
@@ -68,7 +70,7 @@
 # 0) (영상이 있을 때만) 영상 → 키포인트
 python scripts/p1_local_extract.py
 
-# 1) 베이스라인 (교수님 코드)
+# 1) 베이스라인 (교수님 코드). p2는 data/raw_keypoints를 바로 읽으므로 p1_2(바닥 높이 보정)는 쓰지 않았다.
 python scripts/p2_create_dataset.py
 python scripts/p3_train_mlp.py
 python scripts/p5_evaluate.py
@@ -77,10 +79,11 @@ python scripts/p5_evaluate.py
 python scripts/p6_data_summary.py
 python scripts/p7_session_cv.py --conditions base yaw yaw+noarm yaw+noarm+cnn yaw+noarm+cnn+cos yaw+noarm+cnn+cos+w60 clean+yaw+noarm+cnn+cos+w60
 python scripts/p7b_error_analysis.py --condition yaw+noarm+cos --val s2   # 실험 5의 진단
+python scripts/p7c_fps_check.py    # 추가 확인 (모델을 정한 뒤): 검증 영상이 24·60fps일 때, 약 2분
 
 # 3) 최종 모델 학습과 데모
 python scripts/p8_train_final.py
-python scripts/p9_demo.py
+python scripts/p9_demo.py         # 원본 영상이 없으면 프레임별 예측 csv만 다시 만든다
 
 # 4) 테스트 (모델을 더 고치지 않을 때, 맨 마지막에 한 번만)
 python scripts/p5_evaluate.py --test     # 베이스라인
@@ -88,7 +91,7 @@ python scripts/p8_train_final.py --test  # 최종 모델
 ```
 
 - 학습·검증·테스트는 모두 **영상 단위**로 나눈다. 한 영상에서 자른 창이 양쪽에 들어가면 거의 같은 장면을 맞히는 셈이라 정확도가 부풀려진다.
-- 실험은 **세션 단위**로 잰다. s1, s2, s3 중 하나를 통째로 검증에 두고 나머지로 학습하는 것을 세 번 하고, 시드 3개로 반복해 평균 ± 표준편차를 낸다. 점수는 마지막 에포크 값이다.
+- 실험은 **세션 단위**로 잰다. s1, s2, s3 중 하나를 통째로 검증에 두고 나머지로 학습하는 것을 세 번 하고, 시드 3개로 반복한다. 시드마다 세 접기의 평균을 내고, 그 셋의 평균 ± 표준편차(시드 사이 차이)를 적는다. 점수는 마지막 에포크 값이다.
 - 시드를 고정했지만, PyTorch 버전이나 CPU에 따라 소수점 자리가 조금 다를 수 있다.
 
 ## 5. 베이스라인 결과 (교수님 코드 그대로)
@@ -150,11 +153,21 @@ python scripts/p8_train_final.py --test  # 최종 모델
 실험 5 설정(99.0%)에서 하나씩 빼 보기: 몸 돌리기를 빼면 97.2%, 팔을 다시 넣으면 95.8%, 학습률 줄이기를 빼면 96.6% ± 2.2%, CNN 대신 MLP면 95.4%, 창을 1초로 하면 90.4%. 다섯 가지 모두 점수를 올리는 데 필요했다.
 자세한 숫자와 해석은 `docs/experiment_log.md`, 전체 결과는 `results/cv_summary.csv`, `results/cv_results.json`.
 
+**추가 확인 (12/15, 모델을 정한 뒤 · 모델과 테스트는 그대로)**: 30fps 맞추기는 지금 데이터(거의 다 30fps)에서는 효과가 +0.2%p뿐이라, 검증 세션 영상을 다른 fps로 찍은 것처럼 바꿔서 쟀다 (`scripts/p7c_fps_check.py` → `results/fps_check.json`).
+
+| 검증 영상 | 30fps 맞추기 없음 (실험 5 설정) | 30fps 맞추기 (최종) |
+|---|---|---|
+| 그대로 (약 30fps) | 99.0% ± 0.2% | 99.2% ± 0.0% |
+| 24fps로 바꿈 | 99.8% ± 0.1% | 99.2% ± 0.0% |
+| 60fps로 바꿈 | 93.4% ± 0.8% (s2 86.2%) | 99.2% ± 0.0% |
+
+맞추지 않으면 60fps 영상의 60프레임 창이 1초가 되어, 실험 5에서 고친 "1초 창에는 선 모습만 담기는" 문제가 돌아온다. 그래서 최종 설정에 넣었다.
+
 ## 7. 최종 모델과 데모
 
 - 최종 설정: 30fps 맞추기 · 앞뒤 정지 구간 자르기 → 2초(60프레임) 창, 간격 0.5초 → 몸을 정면으로 돌림 → 팔 관절을 뺀 23개 관절 × 3좌표 → 1D CNN (합성곱 2층, 파라미터 43,139개) → 3개 클래스.
 - 학습: 학습 데이터 19개 영상 전부 (창 1,100개), Adam 0.001에서 코사인으로 줄임, 배치 16, 30에포크, 마지막 에포크 모델.
-- 데모: `python scripts/p9_demo.py` → `results/demo_final.mp4` (2분 10초, E-class에만 제출). 학습에 안 쓴 영상 6개를 이어 붙였다: 세 동작을 이어서 한 영상(45°), 다른 사람(tB) 3개, 옆모습(90°) 2개.
+- 데모: `python scripts/p9_demo.py` → `results/demo_final.mp4` (2분 10초, E-class에만 제출, 원본 영상이 있어야 만들 수 있음). 학습에 안 쓴 영상 6개를 이어 붙였다: 세 동작을 이어서 한 영상(45°), 다른 사람(tB) 3개, 옆모습(90°) 2개.
   화면에 모델의 답(PREDICTION), 정답(ANSWER), 클래스별 확률을 보여 주고, 틀린 프레임은 빨간 테두리로 표시한다. 프레임별 기록은 `results/demo_final_frames.csv`. 매 순간 최근 2초를 보고 답하고, 최근 1초 동안 거의 움직이지 않으면 답하지 않는다 (STANDING STILL).
 
 ## 8. 테스트 결과 (12/14, 모델을 정한 뒤 한 번만 잼)
@@ -174,6 +187,6 @@ python scripts/p8_train_final.py --test  # 최종 모델
 ![final model test confusion matrix](results/confusion_matrix_test_final.png)
 
 - 베이스라인은 학습에 없던 90°에서 무너지고, 팔을 앞으로 뻗는 런지를 점핑잭으로 착각한다 (세션 단위 검증에서 찾은 팔 문제와 같음).
-- 최종 모델은 90° 점핑잭에서만 일부 틀린다. 옆에서 보면 다리를 옆으로 벌리는 움직임이 카메라 앞뒤 방향이 되어 MediaPipe가 깊이를 잘 못 재고, 팔도 쓰지 않아서 위아래로 뛰는 모습이 스쿼트와 비슷해진다. 이때 확신도도 낮게 나온다.
+- 최종 모델은 90° 점핑잭에서만 일부 틀린다. 옆에서 보면 먼 쪽 다리가 가려지고(먼 쪽 무릎·발목 visibility 0.12·0.31), 다리를 옆으로 벌리는 움직임이 카메라 앞뒤 방향이라 MediaPipe가 짐작한 다리 벌림이 작게 잡힌다 (같은 90°라도 스쿼트·런지는 100%). 팔도 쓰지 않아서 위아래로 뛰는 모습이 스쿼트와 비슷해진다. 이때 확신도도 낮게 나온다.
 - 다른 사람(tB)은 1명, 3개 영상뿐이라 "다른 사람에게도 된다"고 말하기에는 표본이 작다.
 - 자세한 분석: `docs/experiment_log.md`의 "5. 테스트". 숫자: `results/test_final_metrics.json`, `results/metrics.json`.
