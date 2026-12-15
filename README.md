@@ -15,7 +15,8 @@
 
 - Python 3.10 (conda 환경 `ai_ml_final`)
 - `pip install -r requirements.txt`
-- 데모 영상을 H.264로 저장하려면 ffmpeg가 필요하다 (없으면 OpenCV 기본 코덱으로 저장).
+- 데모 화면(제출한 데모 영상): Unity 6000.3.28f1 (Unity 6.3). `unity/HomeWorkoutViewer`를 Unity Hub에서 연다. 추가로 설치할 유니티 패키지는 없다.
+- OpenCV 판 데모(p9)를 H.264로 저장하려면 ffmpeg가 필요하다 (없으면 OpenCV 기본 코덱으로 저장).
 
 ## 2. 데이터
 
@@ -45,7 +46,8 @@
 │  ├─ p7b_error_analysis.py       # 틀린 창 분석 (어디서, 어떤 관절 때문에 틀리나)
 │  ├─ p7c_fps_check.py            # 추가 확인: 검증 영상이 24·60fps일 때 30fps 맞추기가 필요한가
 │  ├─ p8_train_final.py           # 최종 모델 학습 (--test는 마지막에 한 번만)
-│  └─ p9_demo.py                  # 데모 영상 만들기 (학습에 안 쓴 영상 6개를 이어 붙임, 원본 영상 필요)
+│  ├─ p9_demo.py                  # OpenCV 판 데모 영상 (학습에 안 쓴 영상 6개를 이어 붙임, 원본 영상 필요)
+│  └─ p10_unity_export.py         # 유니티 데모 화면용 내보내기 (3D 관절·예측 CSV, 영상이 있으면 프레임 그림)
 ├─ utils/
 │  ├─ motion_data.py              # 전처리 (빈 곳 채우기, 30fps 맞추기, 정지 구간 자르기, 몸 정면으로 돌리기)
 │  ├─ models.py                   # 1D CNN
@@ -57,12 +59,13 @@
 │  ├─ demo_keypoints/mixed/*.npz      # 데모 영상 키포인트
 │  ├─ demo_labels/mixed_tA_45.csv     # 데모 연속 영상의 정답 구간 (영상을 보고 직접 표시)
 │  └─ dataset/labels.json
+├─ unity/HomeWorkoutViewer/      # 유니티 데모 화면 프로젝트 (Unity 6000.3.28f1, 스크립트와 설정만)
 ├─ checkpoints/  (best_mlp.pth = 베이스라인, final_cnn.pth + final_config.json = 최종 모델)
 └─ results/      (그림, 실험 숫자, 데모 프레임별 예측)
 ```
 
 영상은 얼굴이 나오는 개인정보이고, 과제 가이드도 레포에 영상을 올리지 않게 되어 있어서 올리지 않았다 (데모 영상은 E-class에만 제출). 키포인트가 있어서 학습·실험·테스트는 **p2부터 바로 다시 돌릴 수 있다.**
-데모 화면(p9)만은 원본 영상이 있어야 만들 수 있다. 영상이 없으면 p9는 mp4를 만들지 않고, 키포인트로 같은 프레임별 예측(`results/demo_final_frames.csv`)을 다시 만든다.
+데모 화면의 왼쪽 원본 영상만은 영상이 있어야 나온다. 영상이 없으면 p9는 mp4를 만들지 않고 키포인트로 같은 프레임별 예측(`results/demo_final_frames.csv`)을 다시 만들며, p10은 프레임 그림 없이 CSV만 만든다 (유니티는 3D와 예측만 보여 준다). `results/unity`는 p10이 다시 만들므로 레포에 없다.
 
 ## 4. 실행 순서
 
@@ -83,7 +86,13 @@ python scripts/p7c_fps_check.py    # 추가 확인 (모델을 정한 뒤): 검�
 
 # 3) 최종 모델 학습과 데모
 python scripts/p8_train_final.py
-python scripts/p9_demo.py         # 원본 영상이 없으면 프레임별 예측 csv만 다시 만든다
+python scripts/p9_demo.py         # OpenCV 판 데모. 원본 영상이 없으면 프레임별 예측 csv만 다시 만든다
+python scripts/p10_unity_export.py  # 유니티 데모 화면용 → results/unity/ (p9 기록과 프레임마다 대조)
+
+# 3-1) 유니티 데모 화면 (Unity 6000.3.28f1)
+#   Unity Hub → Add → Add project from disk → unity/HomeWorkoutViewer
+#   위쪽 메뉴 HomeWorkout → 1. 장면 만들기 → ▶ 재생 (Space 재생/정지, N/P 다음/앞 클립, 우클릭 드래그 회전)
+#   위쪽 메뉴 HomeWorkout → 2. 데모 MP4 녹화 → results/demo_unity.mp4 (1920x1080, 30fps, 2분 10초)
 
 # 4) 테스트 (모델을 더 고치지 않을 때, 맨 마지막에 한 번만)
 python scripts/p5_evaluate.py --test     # 베이스라인
@@ -167,8 +176,18 @@ python scripts/p8_train_final.py --test  # 최종 모델
 
 - 최종 설정: 30fps 맞추기 · 앞뒤 정지 구간 자르기 → 2초(60프레임) 창, 간격 0.5초 → 몸을 정면으로 돌림 → 팔 관절을 뺀 23개 관절 × 3좌표 → 1D CNN (합성곱 2층, 파라미터 43,139개) → 3개 클래스.
 - 학습: 학습 데이터 19개 영상 전부 (창 1,100개), Adam 0.001에서 코사인으로 줄임, 배치 16, 30에포크, 마지막 에포크 모델.
-- 데모: `python scripts/p9_demo.py` → `results/demo_final.mp4` (2분 10초, E-class에만 제출, 원본 영상이 있어야 만들 수 있음). 학습에 안 쓴 영상 6개를 이어 붙였다: 세 동작을 이어서 한 영상(45°), 다른 사람(tB) 3개, 옆모습(90°) 2개.
-  화면에 모델의 답(PREDICTION), 정답(ANSWER), 클래스별 확률을 보여 주고, 틀린 프레임은 빨간 테두리로 표시한다. 프레임별 기록은 `results/demo_final_frames.csv`. 매 순간 최근 2초를 보고 답하고, 최근 1초 동안 거의 움직이지 않으면 답하지 않는다 (STANDING STILL).
+- 데모: 학습에 안 쓴 영상 6개를 이어 붙였다: 세 동작을 이어서 한 영상(45°), 다른 사람(tB) 3개, 옆모습(90°) 2개. 2분 10초, E-class에만 제출.
+  매 순간 최근 2초를 보고 답하고, 최근 1초 동안 거의 움직이지 않으면 답하지 않는다 (STANDING STILL). 프레임별 기록은 `results/demo_final_frames.csv`.
+- 제출한 데모 영상은 **유니티 화면**이다 (`unity/HomeWorkoutViewer`, 과제 3처럼 파이썬이 CSV로 내보내고 유니티가 읽어서 재생).
+  - 왼쪽: 원본 영상과 2D 관절 (가려진 관절은 속이 빈 원).
+  - 오른쪽: 3D 관절. 모델 입력처럼 몸을 정면으로 돌린 MediaPipe 3D 좌표이고, 가려진 관절(visibility 낮음)은 어둡게, 모델 입력에서 뺀 팔은 회색, 영상을 찍은 폰의 위치도 그린다. 몸 색은 모델의 답이다.
+  - 위: 모델의 답(PREDICTION), 정답(ANSWER), CORRECT / WRONG / NO ANSWER, 클래스별 확률. 아래: 클립 전체의 정답 줄과 예측 줄, 틀린 곳. 틀린 프레임은 빨간 테두리.
+  - 유니티를 쓴 까닭: 옆모습 점핑잭이 틀리는 까닭(먼 쪽 다리가 가려져 MediaPipe가 짐작함)이 3D로 돌려 보면 바로 보인다. 원래 영상만으로는 깊이 방향과 가려진 정도가 안 보인다.
+  - 예측은 p9와 같은 함수로 계산하고, p10이 내보낼 때 `results/demo_final_frames.csv`와 3,795프레임을 대조한다 (확률은 소수 셋째 자리 반올림 차이까지 같다고 봄).
+  - 녹화는 프레임을 하나씩 그린 뒤 바로 MP4에 넣어서(Unity 편집기의 MediaEncoder) 컴퓨터가 느려도 30fps 시간이 정확하다. 녹화본의 판정 표시(CORRECT 3,323 / WRONG 466 / NO ANSWER 6프레임)와 빨간 테두리가 프레임마다 맞는 것을 확인했다.
+  - 원본 녹화(`results/demo_unity.mp4`)는 약 127MB라, 제출본은 아래 명령으로 줄였다 (약 23MB).
+    `ffmpeg -i results/demo_unity.mp4 -c:v libx264 -preset veryfast -crf 25 -pix_fmt yuv420p -movflags +faststart -an results/demo_final_unity.mp4`
+- OpenCV 판 데모: `python scripts/p9_demo.py` → `results/demo_final.mp4`. 같은 클립과 같은 예측을 원본 영상 위에만 그린다 (유니티 화면을 만들기 전의 데모).
 
 ## 8. 테스트 결과 (12/14, 모델을 정한 뒤 한 번만 잼)
 

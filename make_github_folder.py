@@ -1,8 +1,10 @@
 """깃허브에 올릴 파일만 ../final_project_github 폴더에 모은다 (Week 14 PDF 26~28쪽 기준).
 
-올림: README.md, requirements.txt(지금 환경의 버전으로 이 스크립트가 작성), scripts/(p1~p7), utils/, docs/실험 기록,
-      data/raw_keypoints, data/test_keypoints, data/demo_keypoints, data/dataset/labels.json, checkpoints/, results/
+올림: README.md, requirements.txt(지금 환경의 버전으로 이 스크립트가 작성), scripts/(p1~p10), utils/, docs/실험 기록,
+      data/raw_keypoints, data/test_keypoints, data/demo_keypoints, data/dataset/labels.json, checkpoints/, results/,
+      unity/HomeWorkoutViewer의 스크립트와 설정 (유니티 데모 화면)
 뺌:   영상(raw_videos, test_videos, output), data/processed, data/dataset의 npy(p2가 다시 만듦),
+      results/unity (p10이 다시 만듦, 프레임 그림에 얼굴이 나옴), 유니티 Library 등 자동 생성 폴더,
       __pycache__, .vscode, 과제 3 파일
 사용: python make_github_folder.py
       -> 열린 폴더 안의 것을 전부 선택해서 깃허브 'Upload files' 창에 끌어다 놓기
@@ -24,7 +26,8 @@ FILES = [
     "scripts/__init__.py", "scripts/p1_create_raw_keypoints.py", "scripts/p1_local_extract.py",
     "scripts/p1_2_post_processing.py", "scripts/p2_create_dataset.py", "scripts/p3_train_mlp.py",
     "scripts/p4_predict.py", "scripts/p5_evaluate.py", "scripts/p6_data_summary.py",
-    "scripts/p7_session_cv.py", "scripts/p7b_error_analysis.py", "scripts/p7c_fps_check.py", "scripts/p8_train_final.py", "scripts/p9_demo.py", "docs/experiment_log.md",
+    "scripts/p7_session_cv.py", "scripts/p7b_error_analysis.py", "scripts/p7c_fps_check.py", "scripts/p8_train_final.py", "scripts/p9_demo.py",
+    "scripts/p10_unity_export.py", "docs/experiment_log.md",
     "utils/__init__.py", "utils/viser_test.py", "utils/motion_data.py", "utils/models.py", "utils/video_io.py",
     "data/dataset/labels.json", "checkpoints/best_mlp.pth",
     "checkpoints/final_cnn.pth", "checkpoints/final_config.json",
@@ -39,6 +42,9 @@ FILES = [
 TEST_ONLY = {"results/confusion_matrix.png", "results/test_final_metrics.json", "results/test_final_predictions.csv",
              "results/confusion_matrix_test_final.png"}
 KEYPOINT_DIRS = ["data/raw_keypoints", "data/test_keypoints", "data/demo_keypoints"]
+# 유니티 데모 화면 프로젝트: 스크립트와 설정만 올린다 (Library, Temp, Logs, UserSettings, 장면 파일은 유니티가 다시 만든다)
+UNITY_DIR = "unity/HomeWorkoutViewer"
+UNITY_KEEP = ("Assets/HomeWorkout/Scripts", "Assets/HomeWorkout/Editor", "Packages", "ProjectSettings")
 PACKAGES = ["torch", "numpy", "pandas", "matplotlib", "opencv-python", "mediapipe", "protobuf",
             "tqdm", "viser", "pytubefix"]
 
@@ -68,6 +74,25 @@ def copy_keypoints(rel):
     return n
 
 
+def copy_unity():
+    """유니티 프로젝트에서 스크립트(.cs)와 설정 파일만 복사한다. 복사한 파일 수를 돌려준다."""
+    src_root = ROOT / UNITY_DIR
+    if not src_root.exists():
+        return 0
+    n = 0
+    for sub in UNITY_KEEP:
+        d = src_root / sub
+        if not d.exists():
+            continue
+        for f in sorted(d.iterdir()):
+            if f.is_file() and (sub.startswith("Assets") and f.suffix == ".cs" or not sub.startswith("Assets")):
+                dst = DST / UNITY_DIR / sub / f.name
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(f, dst)
+                n += 1
+    return n
+
+
 def requirements_text():
     lines = [f"# Python {platform.python_version()} (conda env: ai_ml_final)",
              "# 설치: pip install -r requirements.txt"]
@@ -91,6 +116,7 @@ def main():
     for rel in FILES:
         copy_file(rel, missing)
     n_kp = {rel: copy_keypoints(rel) for rel in KEYPOINT_DIRS}
+    n_unity = copy_unity()
     (DST / "requirements.txt").write_text(requirements_text(), encoding="utf-8")
 
     videos = [p for p in DST.rglob("*") if p.suffix.lower() in (".mp4", ".mov", ".avi")]
@@ -101,6 +127,7 @@ def main():
     print(f"만든 폴더: {DST}")
     for rel, n in n_kp.items():
         print(f"  {rel}: 키포인트 파일 {n}개")
+    print(f"  {UNITY_DIR}: 유니티 스크립트·설정 파일 {n_unity}개")
     print(f"  전체 {total:.1f} MB")
     not_yet = [rel for rel in missing if rel in TEST_ONLY]
     missing = [rel for rel in missing if rel not in TEST_ONLY]
